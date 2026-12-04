@@ -131,7 +131,10 @@ public class BaGambleTrackerPlugin extends Plugin
 	@Override
 	protected void startUp()
 	{
-		log.debug("[state] startUp");
+		if (log.isDebugEnabled())
+		{
+			log.debug("[state] startUp");
+		}
 		migrateDiagnostics();
 		if (log.isDebugEnabled())
 		{
@@ -147,7 +150,10 @@ public class BaGambleTrackerPlugin extends Plugin
 	@Override
 	protected void shutDown()
 	{
-		log.debug("[state] shutDown");
+		if (log.isDebugEnabled())
+		{
+			log.debug("[state] shutDown");
+		}
 		overlayManager.remove(overlay);
 		// No reset here: shutDown runs off the client thread, where clearing the maps could race a
 		// handler still using them. startUp clears them before the handlers are registered again.
@@ -171,6 +177,10 @@ public class BaGambleTrackerPlugin extends Plugin
 	{
 		if (BaGambleTrackerConfig.GROUP.equals(event.getGroup()))
 		{
+			if (log.isDebugEnabled())
+			{
+				log.debug("[config] changed {}: {} -> {}", event.getKey(), event.getOldValue(), event.getNewValue());
+			}
 			readGuards();
 		}
 	}
@@ -209,7 +219,10 @@ public class BaGambleTrackerPlugin extends Plugin
 			// a dropped connection, is.
 			if (reloaded)
 			{
-				log.debug("[state] logged in after a non-loading state change, tracking reset");
+				if (log.isDebugEnabled())
+				{
+					log.debug("[state] logged in after a non-loading state change, tracking reset");
+				}
 				reloaded = false;
 				reset();
 			}
@@ -508,10 +521,7 @@ public class BaGambleTrackerPlugin extends Plugin
 			if ("true".equals(configManager.getConfiguration(BaGambleTrackerConfig.GROUP, key)))
 			{
 				configManager.setConfiguration(BaGambleTrackerConfig.GROUP, key, false);
-				if (log.isDebugEnabled())
-				{
-					log.debug("[config] migrated {} to off", key);
-				}
+				log.info("[config] migrated {} to off", key);
 			}
 		}
 
@@ -538,11 +548,17 @@ public class BaGambleTrackerPlugin extends Plugin
 		configManager.setConfiguration(BaGambleTrackerConfig.GROUP, LAST_SEEN_VERSION_KEY, VERSION);
 		if (lastSeen == null || lastSeen.isEmpty())
 		{
-			log.debug("[update] fresh install, stamped version {} without a notice", VERSION);
+			if (log.isDebugEnabled())
+			{
+				log.debug("[update] fresh install, stamped version {} without a notice", VERSION);
+			}
 			return;
 		}
 
-		log.debug("[update] notice queued, last seen {} now {}", lastSeen, VERSION);
+		if (log.isDebugEnabled())
+		{
+			log.debug("[update] notice queued, last seen {} now {}", lastSeen, VERSION);
+		}
 
 		chatMessageManager.queue(QueuedMessage.builder()
 			.type(ChatMessageType.CONSOLE)
@@ -731,7 +747,10 @@ public class BaGambleTrackerPlugin extends Plugin
 
 	private void say(boolean enabled, String message)
 	{
-		log.debug("[gamble] {} (chat={})", message, enabled);
+		if (log.isDebugEnabled())
+		{
+			log.debug("[gamble] {} (chat={})", message, enabled);
+		}
 
 		if (!enabled)
 		{
